@@ -1,0 +1,65 @@
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  background:#fafaf8;color:#1a1a18;
+  font-family:"Noto Serif SC","Songti SC",serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{position:fixed;inset:0;cursor:grab;touch-action:none}
+#stage.dragging{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+figure.work{position:absolute}
+figure.work img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  user-select:none;-webkit-user-drag:none;pointer-events:none;
+  background:#ececea;
+}
+#nav{
+  position:fixed;top:0;left:0;right:0;z-index:10;
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:28px 36px;pointer-events:none;
+  transition:opacity .6s ease;
+}
+#nav.faded{opacity:.25}
+#nav:hover{opacity:1}
+.brand{font-size:20px;font-weight:600;letter-spacing:.35em}
+.brand span{
+  font-family:"Cormorant Garamond",serif;font-weight:400;
+  font-size:13px;letter-spacing:.3em;color:#8a8a84;margin-left:10px;
+}
+#nav nav{display:flex;gap:30px;pointer-events:auto}
+#nav a{
+  color:#1a1a18;text-decoration:none;font-size:14px;letter-spacing:.25em;
+}
+#nav a:hover{color:#8a8a84}
+#caption{
+  position:fixed;left:0;right:0;bottom:9vh;z-index:10;
+  text-align:center;pointer-events:none;
+  opacity:0;transition:opacity .5s ease;
+}
+#caption.show{opacity:1}
+.cap-year{
+  font-family:"Cormorant Garamond",serif;font-style:italic;
+  font-size:15px;color:#8a8a84;letter-spacing:.2em;
+}
+.cap-title{font-size:26px;font-weight:600;letter-spacing:.3em;margin:6px 0 4px}
+.cap-place{font-size:13px;color:#8a8a84;letter-spacing:.3em}
+#hint{
+  position:fixed;bottom:30px;left:0;right:0;z-index:10;
+  text-align:center;font-size:12px;letter-spacing:.35em;color:#b5b5ae;
+  pointer-events:none;transition:opacity 1s ease;
+}
+#hint.gone{opacity:0}
+#foot{
+  position:fixed;bottom:30px;right:36px;z-index:10;
+  font-family:"Cormorant Garamond",serif;font-size:12px;
+  letter-spacing:.2em;color:#b5b5ae;pointer-events:none;
+}
+@media (max-width:640px){
+  #nav{padding:20px 22px}
+  .brand{font-size:17px}
+  .brand span{display:none}
+  #nav nav{gap:20px}
+  .cap-title{font-size:21px}
+  #foot{display:none}
+}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>光迹 · 摄影</title>
+<meta name="description" content="光迹 LUMEN TRACE 摄影作品集。拖动探索，点击照片查看。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='38' fill='none' stroke='%23111' stroke-width='6'/><circle cx='50' cy='50' r='10' fill='%23111'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="nav">
+  <div class="brand">光迹 <span>LUMEN TRACE</span></div>
+  <nav>
+    <a href="#" id="nav-home">作品</a>
+    <a href="https://blog.nyxel.me" target="_blank" rel="noopener">博客</a>
+    <a href="https://i.nyxel.me" target="_blank" rel="noopener">主页</a>
+  </nav>
+</header>
+
+<main id="stage" aria-label="摄影作品画布，可拖动探索">
+  <div id="world"></div>
+</main>
+
+<div id="caption" hidden>
+  <div class="cap-year"></div>
+  <div class="cap-title"></div>
+  <div class="cap-place"></div>
+</div>
+
+<div id="hint">拖动探索 · 滚轮缩放 · 点击照片</div>
+<footer id="foot">© 2026 光迹 LUMEN TRACE</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
