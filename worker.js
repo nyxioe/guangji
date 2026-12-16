@@ -20,7 +20,7 @@ const UPLOAD_PAGE = `<!doctype html>
 <label>地点</label><input id="place" placeholder="如：四川 · 贡嘎山">
 <label>年份</label><input id="year" placeholder="2026" inputmode="numeric">
 <button id="go">上传并上墙</button>
-<p id="msg"></p>
+<p id="msg"></p><h2 style="margin-top:36px;font-size:18px">已上传作品</h2><div id="works"></div>
 <script>
 const $ = id => document.getElementById(id);
 $("pw").value = localStorage.getItem("guangji_pw") || "";
@@ -62,7 +62,28 @@ $("go").onclick = async () => {
     $("msg").textContent = "失败：" + e.message;
   }
   $("go").disabled = false;
+  loadWorks();
 };
+async function loadWorks() {
+  const { works } = await (await fetch("/api/works")).json();
+  $("works").innerHTML = works.length ? works.map(w =>
+    '<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #e5e7eb">'
+    + '<img src="/img/works/' + w.id + '/small.webp" style="width:72px;height:54px;object-fit:cover;border-radius:6px">'
+    + '<div style="flex:1"><b>' + w.title + '</b><br><span style="color:#6b7280;font-size:13px">'
+    + (w.place || "") + " " + (w.year || "") + " · " + new Date(w.uploaded).toLocaleString("zh-CN") + '</span></div>'
+    + '<button data-del="' + w.id + '" style="width:auto;margin:0;padding:8px 14px;background:#dc2626">删除</button></div>'
+  ).join("") : '<p style="color:#6b7280">暂无</p>';
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!confirm("删除这张作品？")) return;
+    const r = await fetch("/api/delete", { method: "POST",
+      headers: { "content-type": "application/json", "x-upload-password": $("pw").value },
+      body: JSON.stringify({ id: b.dataset.del }) });
+    const j = await r.json();
+    $("msg").textContent = r.ok ? "已删除" : "删除失败：" + (j.error || r.status);
+    loadWorks();
+  });
+}
+loadWorks();
 </script></div></body></html>`;
 
 export default {
@@ -111,6 +132,17 @@ export default {
       await env.PHOTOS.put(`works/${id}/small.webp`, small.stream(), { httpMetadata: { contentType: "image/webp" } });
       await env.PHOTOS.put(`works/${id}/meta.json`, JSON.stringify(meta), { httpMetadata: { contentType: "application/json" } });
       return Response.json({ ok: true, ...meta });
+    }
+
+    if (url.pathname === "/api/delete" && request.method === "POST") {
+      if (!env.UPLOAD_PASSWORD) return Response.json({ error: "服务端未设置 UPLOAD_PASSWORD" }, { status: 500 });
+      if (request.headers.get("x-upload-password") !== env.UPLOAD_PASSWORD)
+        return Response.json({ error: "密码不对" }, { status: 401 });
+      if (!env.PHOTOS) return Response.json({ error: "R2 未绑定" }, { status: 500 });
+      const { id } = await request.json().catch(() => ({}));
+      if (!id || !/^[a-z0-9]+$/i.test(id)) return Response.json({ error: "id 不对" }, { status: 400 });
+      await env.PHOTOS.delete([`works/${id}/big.webp`, `works/${id}/small.webp`, `works/${id}/meta.json`]);
+      return Response.json({ ok: true, id });
     }
 
     if (url.pathname.startsWith("/img/")) {
