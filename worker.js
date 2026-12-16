@@ -126,6 +126,6 @@ export default {
       });
     }
 
-    return env.ASSETS.fetch(request);
+    return env.STATIC.fetch(request);
   },
 };
