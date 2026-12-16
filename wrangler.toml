@@ -1,6 +1,13 @@
 name = "photo"
+main = "worker.js"
 compatibility_date = "2026-12-01"
 pages_build_output_dir = "."
 
 [assets]
 directory = "."
+binding = "ASSETS"
+run_worker_first = true
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "guangji-photos"

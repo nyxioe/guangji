@@ -23,7 +23,7 @@ const hint = document.getElementById("hint");
 const nav = document.getElementById("nav");
 
 // 排布作品
-const cells = WORKS.map((w, i) => {
+let cells = WORKS.map((w, i) => {
   const col = i % COLS, row = Math.floor(i / COLS);
   const wide = w[4] > w[5];
   const pw = wide ? CELL : CELL * 0.62;
@@ -41,10 +41,10 @@ const cells = WORKS.map((w, i) => {
   img.draggable = false;
   fig.appendChild(img);
   world.appendChild(fig);
-  return { ...{ name: w[0], title: w[1], place: w[2], year: w[3] }, x, y, w: pw, h: ph, img, big: false };
+  return { name: w[0], title: w[1], place: w[2], year: w[3], bigSrc: `photos/${w[0]}-large.webp`, x, y, w: pw, h: ph, img, big: false };
 });
 const WORLD_W = COLS * (CELL + GAP) - GAP;
-const WORLD_H = Math.ceil(WORKS.length / COLS) * (CELL + GAP) - GAP;
+let WORLD_H = Math.ceil(WORKS.length / COLS) * (CELL + GAP) - GAP;
 
 // 视图状态
 let scale = 1, tx = 0, ty = 0;
@@ -81,7 +81,7 @@ function focusOn(i) {
     c.big = true;
     const bi = new Image();
     bi.onload = () => { c.img.src = bi.src; };
-    bi.src = `photos/${c.name}-large.webp`;
+    bi.src = c.bigSrc;
   }
   const s = Math.min(innerWidth * 0.82 / c.w, innerHeight * 0.68 / c.h);
   flyTo({ scale: s, tx: innerWidth / 2 - (c.x + c.w / 2) * s, ty: innerHeight * 0.46 - (c.y + c.h / 2) * s });
@@ -182,3 +182,30 @@ addEventListener("resize", () => { if (focusIdx < 0) flyTo(homeView()); });
 apply();
 tick();
 setTimeout(() => hint.classList.add("gone"), 6000);
+
+
+// R2 上传的作品：拉取后追加到画布
+fetch("/api/works").then(r => r.json()).then(({ works }) => {
+  if (!works || !works.length) return;
+  works.forEach(w => {
+    const i = cells.length;
+    const [rw, rh] = String(w.ratio || "3:2").split(":").map(Number);
+    const wide = rw > rh;
+    const pw = wide ? CELL : CELL * 0.62;
+    const ph = pw * rh / rw;
+    const col = i % COLS, row = Math.floor(i / COLS);
+    const x = col * (CELL + GAP) + (CELL - pw) / 2;
+    const y = row * (CELL + GAP) + (CELL - ph) / 2;
+    const fig = document.createElement("figure");
+    fig.className = "work";
+    fig.style.cssText = `left:${x}px;top:${y}px;width:${pw}px;height:${ph}px`;
+    const img = document.createElement("img");
+    img.src = `/img/works/${w.id}/small.webp`;
+    img.alt = w.title; img.draggable = false;
+    fig.appendChild(img); world.appendChild(fig);
+    cells.push({ name: w.id, title: w.title, place: w.place, year: w.year,
+      bigSrc: `/img/works/${w.id}/big.webp`, x, y, w: pw, h: ph, img, big: false });
+  });
+  WORLD_H = Math.ceil(cells.length / COLS) * (CELL + GAP) - GAP;
+  if (focusIdx < 0) flyTo(homeView());
+}).catch(() => {});
